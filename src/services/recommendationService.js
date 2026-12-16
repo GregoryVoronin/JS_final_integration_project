@@ -1,21 +1,28 @@
-import { validateUserRequest } from "../validators/requestValidator.js"
-import { getBasePromptByRole } from "../prompts/rolePrompts.js"
+import { validateUserRequest } from "../validators/requestValidator.js";
+import { getBasePromptByRole } from "../prompts/rolePrompts.js";
 import { createPrompt } from "../prompts/promptBuilder.js";
+import { getUserById } from "../repositories/userRepository.js";
+import { getIngredients } from "../repositories/recipeRepository.js";
 import { getProducts } from "./productService.js";
-import { getIngredients } from "../repositories/recipeRepository";
+import { askAi } from "./aiService.js";
 
 
 // TODO: написать обработку ошибок
 export async function processUserRequest(userRequest) {
-    validateUserRequest(userRequest);
+    try {
+        validateUserRequest(userRequest);
 
-    const user = getUserById(userRequest.userId);
+        const user = await getUserById(userRequest.userId);
+        const basePrompt = getBasePromptByRole(user);
 
-    const basePrompt = getBasePromptByRole(user);
-    const ingredients = await getIngredients(userRequest.dish);
-    const products = await getProducts();
-    const prompt = createPrompt(basePrompt, userRequest.dish, ingredients, products);
+        const [ingredients, products] = await Promise.all([
+            getIngredients(userRequest.dish),
+            getProducts()
+        ]);
 
-    const aiResponse = await askAI(prompt);
-    return aiResponse;
+        const prompt = createPrompt(basePrompt, userRequest.dish, ingredients, products);
+        return await askAi(prompt);
+    } catch (error) {
+        throw new Error(`Не удалось получить рекомендацию: ${error.message}`, { cause: error });
+    }
 }
