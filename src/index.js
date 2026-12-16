@@ -9,8 +9,11 @@ async function main() {
         dish: dishTitle
     }
 
-    // TODO: добавить обработку ошибок
-    console.log(await processUserRequest(userRequest));
+    try {
+        console.log(await processUserRequest(userRequest));
+    } catch (error) {
+        console.error("Ошибка:", error.message);
+    }
 }
 
 main();
