@@ -7,10 +7,29 @@ async function main() {
     const userRequest = {
         userId: authenticatedUserId,
         dish: dishTitle
-    }
+    };
 
-    // TODO: добавить обработку ошибок
-    console.log(await processUserRequest(userRequest));
+    console.log("Запуск Smart Shop Assistant...");
+    console.log("Пользователь:", authenticatedUserId);
+    console.log("Блюдо:", dishTitle);
+
+    try {
+        const data = await processUserRequest(userRequest);
+
+        console.log("Рекомендация получена успешно:");
+        console.log(data);
+
+    } catch (error) {
+        console.error("Ошибка при обработке запроса:");
+
+        if (error.response) {
+            console.error("Ошибка сервера:", error.response.status);
+        } else if (error.request) {
+            console.error("Нет ответа от сервера");
+        } else {
+            console.error("Ошибка запроса:", error.message);
+        }
+    }
 }
 
 main();
