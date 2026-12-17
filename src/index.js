@@ -2,7 +2,7 @@ import { processUserRequest } from "./services/recommendationService.js";
 
 async function main() {
     const authenticatedUserId = 1;
-    const dishTitle = "борщ";
+    const dishTitle = "шашлык";
 
     const userRequest = {
         userId: authenticatedUserId,
